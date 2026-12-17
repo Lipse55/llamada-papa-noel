@@ -201,9 +201,9 @@ const FLOW = {
  estado_mal: {clip:"estado_mal",  listen:true, help:[["Sí","si"],["Más o menos","mas o menos"]], next:t=>has(t,SO)?"porto_regular":"porto_bien"},
  porto_bien:   {clip:"porto_bien", listen:true, wish:true, help:[["Ya respondió",""]], next:()=> "regalo"},
  porto_regular:{clip:"porto_regular", listen:true, wish:true, help:[["Ya respondió",""]], next:()=> "regalo"},
- regalo: {clip:"regalo", listen:true, help:[["Ya respondió",""]], next:()=> S.sib?"hermano_q":"charla"},
+ regalo: {clip:"regalo", listen:true, help:[["Ya respondió",""]], next:()=> S.sib?"hermano_q":"consejo"},
  hermano_q:{clip:()=>S.bruno?"hermano_bruno":"pregunta_"+S.sib, listen:true, help:[["Ya respondió",""]], next:()=> "hermano_r"},
- hermano_r:{clip:()=>S.bruno?"resp_bruno":"resp_"+S.sib, listen:true, help:[["Ya respondió",""]], next:()=> "charla"},
+ hermano_r:{clip:()=>S.bruno?"resp_bruno":"resp_"+S.sib, listen:true, help:[["Ya respondió",""]], next:()=> "consejo"},
  charla: {clip:"charla", listen:false, next:()=> "consejo"},
  consejo:{clip:"consejo", listen:true, help:[["Ya respondió",""]], next:()=> "foto"},
  foto:{clip:"foto", photo:true, next:()=> "despedida"},
@@ -237,13 +237,14 @@ function ringStart(){try{ac=ac||new (window.AudioContext||window.webkitAudioCont
 function ringStop(){clearInterval(ringOsc)}
 
 /* ---------- reproducción con fundido entre dos videos ---------- */
-function playClip(name){
+function playClip(name, tries=0){
   return new Promise(res=>{
     $("sub").classList.remove("on");
-    if(okClip[name]===false || !okClip[name] && !cache[name]?.readyState){ return speakFallback(name).then(res); }
-    const nxt=vB, cur=vA; nxt.loop=false; nxt.muted=false; nxt.src=CLIP_DIR+name+".mp4";
-    nxt.onended=()=>res(); nxt.onerror=()=>speakFallback(name).then(res);
-    nxt.play().then(()=>{nxt.style.opacity=1;cur.style.opacity=0;cur.pause();vA=nxt;vB=cur}).catch(()=>speakFallback(name).then(res));
+    const nxt=vB, cur=vA; let done=false;
+    const fail=()=>{ if(done)return; done=true; if(tries<2){ setTimeout(()=>playClip(name,tries+1).then(res),700) } else { speakFallback(name).then(res) } };
+    nxt.loop=false; nxt.muted=false; nxt.src=CLIP_DIR+name+".mp4"+(tries?"?r="+tries:"");
+    nxt.onended=()=>{ if(!done){done=true;res()} }; nxt.onerror=fail;
+    nxt.play().then(()=>{nxt.style.opacity=1;cur.style.opacity=0;cur.pause();vA=nxt;vB=cur}).catch(()=>fail());
   });
 }
 function idle(){
