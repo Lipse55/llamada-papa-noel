@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Llamada con Papá Noel</title>
+<meta name="claude:search" content="Videollamada simulada con Papá Noel para chicos. Un adulto escribe el nombre del chico, entra una llamada desde el Polo Norte y Papá Noel saluda, pregunta cómo se portó y qué quiere para Navidad, escucha la respuesta y contesta. Pantalla oscura tipo videollamada con un Papá Noel realista.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0b1726;--deep:#13263b;--red:#d4223a;--green:#1fa463;--gold:#f3c454;--snow:#f7f9fc;--mut:#a9b7c8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--snow);font:17px/1.5 Nunito,system-ui,Arial,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.screen{position:fixed;inset:0;display:none;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#setup{flex-direction:column;align-items:center;justify-content:safe center;gap:18px;text-align:center;
+background:radial-gradient(120% 70% at 50% 0%,#24476b 0%,var(--night) 70%);overflow-y:auto}
+#setup .snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 30%,#fff8,transparent),radial-gradient(2px 2px at 70% 20%,#fff6,transparent),radial-gradient(3px 3px at 40% 70%,#fff5,transparent),radial-gradient(2px 2px at 85% 60%,#fff7,transparent),radial-gradient(2px 2px at 10% 85%,#fff6,transparent);animation:fall 9s linear infinite}
+@keyframes fall{from{background-position:0 -200px}to{background-position:0 400px}}
+#setup .avatar{width:132px;height:132px;border-radius:50%;object-fit:cover;object-position:50% 38%;border:4px solid var(--gold);box-shadow:0 10px 40px #0008}
+#setup h1{font-size:clamp(34px,9vw,48px)}
+#setup p{margin:0;color:var(--mut);max-width:30em}
+.card{background:#ffffff10;border:1px solid #ffffff22;border-radius:20px;padding:18px;width:min(420px,100%);display:grid;gap:14px;text-align:left}
+.card label{font-weight:800;font-size:15px}
+.card input[type=text]{width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:1px solid #ffffff33;background:#0b1726;color:var(--snow)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg3{grid-template-columns:1fr 1fr 1fr}
+.seg button{padding:12px;border-radius:14px;background:#ffffff12;color:var(--snow);font-weight:800;min-height:48px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1b1300}
+.big{width:min(420px,100%);min-height:60px;border-radius:999px;background:var(--green);color:#fff;font-weight:800;font-size:20px;box-shadow:0 10px 30px #1fa46355}
+.small{font-size:13px;color:var(--mut)}
+</style>
+<section id="setup" class="screen on">
+  <div class="snow"></div>
+  <img class="avatar" src="santa.jpg" alt="Papá Noel">
+  <h1>Llamada con<br>Papá Noel</h1>
+  <p>Para hacer junto a un adulto. Papá Noel saluda, pregunta y escucha la respuesta del chico.</p>
+  <form class="card" id="f">
+    <div><label for="nom">¿Cómo se llama el chico o la chica?</label>
+    <input type="text" id="nom" autocomplete="off" placeholder="Ej.: Benja" maxlength="24"></div>
+    <div><label>Papá Noel le dice…</label>
+    <div class="seg" id="gen"><button type="button" data-g="nene" aria-pressed="true">“Campeón”</button><button type="button" data-g="nena" aria-pressed="false">“Princesa”</button></div></div>
+    <div><label>¿Tiene hermanitos?</label>
+    <div class="seg seg3" id="sib"><button type="button" data-s="" aria-pressed="true">No</button><button type="button" data-s="hermanito" aria-pressed="false">Hermanito</button><button type="button" data-s="hermanita" aria-pressed="false">Hermanita</button></div></div>
+  </form>
+  <button class="big" id="go">Llamar a Papá Noel</button>
+  <p class="small">Subí el volumen y permití el micrófono. No se graba ni se guarda nada.</p>
+</section>
+
+<style>
+#ring{flex-direction:column;align-items:center;justify-content:space-between;text-align:center;
+background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
+#ring .who{margin-top:8vh;display:grid;gap:10px;justify-items:center}
+#ring .who img{width:120px;height:120px;border-radius:50%;object-fit:cover;object-position:50% 38%;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 18px #1fa46333}}
+#ring h2{font-size:clamp(32px,8vw,44px)}
+#ring .sub{color:var(--mut)}
+.btns{display:flex;gap:56px;margin-bottom:6vh}
+.round{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.round svg{width:34px;height:34px}
+.ok{background:var(--green);animation:bounce 1s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-6px)}}
+.no{background:var(--red)}
+.cap{display:grid;gap:8px;justify-items:center;font-size:14px;color:var(--mut)}
+</style>
+<section id="ring" class="screen">
+  <div class="who"><img src="santa.jpg" alt=""><h2>Papá Noel</h2><div class="sub">Videollamada · Polo Norte</div></div>
+  <div class="btns">
+    <div class="cap"><button class="round no" id="decline" aria-label="Rechazar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.2.3-4.6.8v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.6 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13.1A1 1 0 0 1 0 12.4c0-.3.1-.5.3-.7C3.4 8.8 7.5 7 12 7s8.6 1.8 11.7 4.7c.2.2.3.4.3.7 0 .3-.1.5-.3.7l-2.5 2.5c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.6-1.3-2.6-1.8-.3-.2-.6-.5-.6-.9V9.8C15.2 9.3 13.6 9 12 9z"/></svg></button>Rechazar</div>
+    <div class="cap"><button class="round ok" id="answer" aria-label="Atender"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>Atender</div>
+  </div>
+</section>
+
+<style>
+#call{padding:0;background:#000}
+#call video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:opacity .25s}
+#call .poster{position:absolute;inset:0;background:url(santa.jpg) center 30%/cover}
+@media (min-aspect-ratio:4/5){#call video{object-fit:contain}#call .poster{filter:blur(28px) brightness(.55);transform:scale(1.15)}}
+.top{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 18px 40px;background:linear-gradient(#000b,#0000);display:flex;justify-content:space-between;align-items:center;font-weight:800;z-index:3}
+.top .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:8px;box-shadow:0 0 10px var(--green)}
+.top .t{font-variant-numeric:tabular-nums;color:#ffffffcc}
+#me{position:absolute;right:14px;top:calc(max(14px,env(safe-area-inset-top)) + 44px);width:27vw;max-width:130px;aspect-ratio:3/4;border-radius:16px;object-fit:cover;transform:scaleX(-1);border:2px solid #ffffff55;z-index:3;display:none;background:#111}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:60px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c);display:grid;gap:12px;justify-items:center;z-index:3}
+#heard{min-height:26px;font-size:18px;font-weight:700;text-align:center;text-shadow:0 2px 8px #000;max-width:30em}
+#listen{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:#0b1726cc;font-weight:800;font-size:15px;opacity:0;transition:opacity .3s}
+#listen.on{opacity:1}
+#listen i{display:block;width:12px;height:12px;border-radius:50%;background:var(--gold);animation:pulse2 1s infinite}
+@keyframes pulse2{50%{transform:scale(1.6);opacity:.5}}
+#help{display:none;flex-wrap:wrap;gap:8px;justify-content:center}
+#help.on{display:flex}
+#help button{padding:12px 16px;min-height:46px;border-radius:999px;background:#ffffffe6;color:#0b1726;font-weight:800;font-size:15px}
+#wish{position:absolute;left:14px;top:calc(max(14px,env(safe-area-inset-top)) + 48px);z-index:3;max-width:58vw;background:#fffdf5;color:#3a2a10;border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px #0007;transform:rotate(-3deg) scale(.6);opacity:0;transition:.5s cubic-bezier(.3,1.6,.5,1)}
+#wish.on{opacity:1;transform:rotate(-3deg) scale(1)}
+#wish b{display:block;font-family:"DM Serif Display",serif;font-weight:400;color:var(--red);font-size:17px}
+#wish span{font-weight:700;font-size:15px}
+#sub{font-size:15px;color:#fff;text-align:center;max-width:30em;text-shadow:0 2px 6px #000;display:none}
+#sub.on{display:block}
+</style>
+<section id="call" class="screen">
+  <div class="poster"></div>
+  <video id="v1" playsinline preload="auto"></video>
+  <video id="v2" playsinline preload="auto" style="opacity:0"></video>
+  <video id="me" playsinline muted autoplay></video>
+  <div class="top"><span><span class="dot"></span>Papá Noel</span><span class="t" id="clock">00:00</span></div>
+  <div id="wish"><b>Lista de Papá Noel</b><span id="wishTxt"></span></div>
+  <div class="bottom">
+    <div id="sub"></div>
+    <div id="heard"></div>
+    <div id="listen"><i></i><span>Papá Noel te escucha…</span></div>
+    <div id="help"></div>
+    <button class="round no" id="hang" aria-label="Cortar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.2.3-4.6.8v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.6 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13.1A1 1 0 0 1 0 12.4c0-.3.1-.5.3-.7C3.4 8.8 7.5 7 12 7s8.6 1.8 11.7 4.7c.2.2.3.4.3.7 0 .3-.1.5-.3.7l-2.5 2.5c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.6-1.3-2.6-1.8-.3-.2-.6-.5-.6-.9V9.8C15.2 9.3 13.6 9 12 9z"/></svg></button>
+  </div>
+</section>
+
+<style>
+#end{flex-direction:column;align-items:center;justify-content:safe center;gap:16px;text-align:center;background:radial-gradient(120% 70% at 50% 0%,#24476b 0%,var(--night) 70%);overflow-y:auto}
+#end h2{font-size:clamp(34px,9vw,50px)}
+#end .note{background:#fffdf5;color:#3a2a10;border-radius:18px;padding:16px 18px;width:min(420px,100%);text-align:left;transform:rotate(-1.5deg)}
+#end .note b{font-family:"DM Serif Display",serif;font-weight:400;color:var(--red);font-size:20px}
+#end .note ul{margin:6px 0 0;padding-left:20px;font-weight:700}
+.ghost{background:transparent;color:var(--snow);border:2px solid #ffffff44;min-height:52px;border-radius:999px;width:min(420px,100%);font-weight:800}
+#pio{display:none}
+</style>
+<section id="end" class="screen">
+  <h2 id="endT">¡Feliz Navidad!</h2>
+  <p class="small" id="endS">Llamada terminada</p>
+  <div class="note" id="endNote"><b>Para los papás: lo que pidió</b><ul id="endList"></ul></div>
+  <a class="big" id="pio" style="display:none;place-items:center;text-decoration:none" href="#">Seguir jugando en Mundo Pío</a>
+  <button class="ghost" id="again">Volver a llamar</button>
+</section>
+
+<script>
+{
+/* ====== CONFIGURACIÓN ====== */
+const MUNDO_PIO_URL = "";          // poné acá el link de Mundo Pío (ej.: "https://mundopio.com")
+const CLIP_DIR = "";
+const LISTEN_MS = 8000;            // tiempo que espera la respuesta del chico
+/* =========================== */
+
+const LINES = {
+ saludo_nene:"¡Jo, jo, jo! ¡Hola, campeón! ¡Qué alegría verte! Soy Papá Noel y te estoy llamando desde el Polo Norte. ¿Cómo estás?",
+ saludo_nena:"¡Jo, jo, jo! ¡Hola, princesa! ¡Qué alegría verte! Soy Papá Noel y te estoy llamando desde el Polo Norte. ¿Cómo estás?",
+ estado_bien:"¡Qué bueno escuchar eso! Acá en el Polo Norte hace muchísimo frío, pero los duendes y yo estamos felices preparando los regalos. Contame una cosa... ¿te portaste bien este año?",
+ estado_mal:"Ay, a veces hay días medio difíciles. ¿Sabés qué ayuda mucho? Un abrazo bien fuerte de tu familia. Contame una cosa... ¿te portaste bien este año?",
+ porto_bien:"¡Eso mismo me contaron mis duendes! Estoy muy orgulloso de vos. Ahora decime... ¿qué te gustaría que te traiga para Navidad?",
+ porto_regular:"Jo, jo, nadie es perfecto, ¿sabés? Lo importante es intentar ser un poquito mejor cada día: ayudar en casa, compartir y hacer caso. Ahora decime... ¿qué te gustaría que te traiga para Navidad?",
+ regalo:"¡Mmm, qué buena idea! Ya lo anoto en mi lista especial y se la paso a los duendes. Voy a hacer todo lo posible. ¿Y hay algo más que me quieras contar?",
+ charla:"¡Jo, jo, jo! ¡Me encanta charlar con vos! Te cuento un secreto: mi amigo Pío te va a acompañar estos días con juegos, cuentos y canciones. ¡Portate lindo con él!",
+ consejo:"Y te pido algo muy importante: en Nochebuena andá a dormir temprano, porque si estás despierto no puedo pasar a dejar los regalos. ¿Me lo prometés?",
+ despedida:"¡Muy bien! Bueno, me tengo que ir, que los renos me están esperando. ¡Te mando un abrazo enorme! ¡Feliz Navidad! ¡Jo, jo, jo!",
+ pregunta_hermanito:"¡Ah! Y me contaron mis duendes que tenés un hermanito. ¿Cómo se llama?",
+ pregunta_hermanita:"¡Ah! Y me contaron mis duendes que tenés una hermanita. ¿Cómo se llama?",
+ resp_hermanito:"¡Qué lindo nombre! Decile que Papá Noel le manda un abrazo enorme y que él también está en mi lista. Vos cuidalo mucho y compartí los juguetes con él, ¿dale?",
+ resp_hermanita:"¡Qué lindo nombre! Decile que Papá Noel le manda un abrazo enorme y que ella también está en mi lista. Vos cuidala mucho y compartí los juguetes con ella, ¿dale?",
+ repetir:"¿Cómo? Uy, la señal del Polo Norte a veces anda medio mal... ¿Me lo repetís un poquito más fuerte?"
+};
+
+const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const has = (t,list) => list.some(w => new RegExp("\\b"+w+"\\b").test(t));
+const SAD = ["mal","triste","enfermo","enferma","aburrido","aburrida","cansado","cansada","no muy","mas o menos","maso","llorando","feo"];
+const SO = ["no","mas o menos","maso","un poco","a veces","poquito","casi","mal","algunas veces","medio"];
+
+/* Guion: cada paso dice qué clip pasar, si escucha, y a qué paso va según la respuesta */
+const FLOW = {
+ start:  {clip:()=>S.benja?"saludo_benja":"saludo_"+S.g, listen:true, help:[["Bien","bien"],["No tan bien","mal"]],
+          next:t=> has(t,SAD)?"estado_mal":"estado_bien"},
+ estado_bien:{clip:"estado_bien", listen:true, help:[["Sí","si"],["Más o menos","mas o menos"]], next:t=>has(t,SO)?"porto_regular":"porto_bien"},
+ estado_mal: {clip:"estado_mal",  listen:true, help:[["Sí","si"],["Más o menos","mas o menos"]], next:t=>has(t,SO)?"porto_regular":"porto_bien"},
+ porto_bien:   {clip:"porto_bien", listen:true, wish:true, help:[["Ya respondió",""]], next:()=> "regalo"},
+ porto_regular:{clip:"porto_regular", listen:true, wish:true, help:[["Ya respondió",""]], next:()=> "regalo"},
+ regalo: {clip:"regalo", listen:true, help:[["Ya respondió",""]], next:()=> S.sib?"hermano_q":"charla"},
+ hermano_q:{clip:()=>S.bruno?"hermano_bruno":"pregunta_"+S.sib, listen:true, help:[["Ya respondió",""]], next:()=> "hermano_r"},
+ hermano_r:{clip:()=>S.bruno?"resp_bruno":"resp_"+S.sib, listen:true, help:[["Ya respondió",""]], next:()=> "charla"},
+ charla: {clip:"charla", listen:false, next:()=> "consejo"},
+ consejo:{clip:"consejo", listen:true, help:[["Ya respondió",""]], next:()=> "despedida"},
+ despedida:{clip:"despedida", listen:false, next:()=> null}
+};
+
+const $ = id => document.getElementById(id);
+const S = {g:"nene", sib:"", benja:false, bruno:false, name:"", wishes:[], t0:0, retry:0, step:null, alive:false};
+let vA=$("v1"), vB=$("v2"), timer=null, clockT=null, stream=null, camStream=null;
+
+/* ---------- pantallas ---------- */
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+$("gen").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.g=b.dataset.g;[...$("gen").children].forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("sib").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.sib=b.dataset.s;[...$("sib").children].forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("f").addEventListener("submit",e=>{e.preventDefault();$("go").click()});
+
+/* ---------- precarga de videos ---------- */
+const cache={}; const okClip={};
+function preload(){
+  Object.keys(LINES).concat(["escucha"]).forEach(n=>{
+    const v=document.createElement("video"); v.preload="auto"; v.muted=true; v.src=CLIP_DIR+n+".mp4";
+    v.onloadeddata=()=>okClip[n]=true; v.onerror=()=>okClip[n]=false; cache[n]=v; v.load();
+  });
+}
+preload();
+
+/* ---------- audio de timbre (sin archivos) ---------- */
+let ac=null, ringOsc=null;
+function ringStart(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);
+  const notes=[659,784,988,784];let i=0;ringOsc=setInterval(()=>{const o=ac.createOscillator();o.type="sine";o.frequency.value=notes[i++%4];o.connect(g);const n=ac.currentTime;g.gain.setValueAtTime(.18,n);g.gain.exponentialRampToValueAtTime(.001,n+.35);o.start(n);o.stop(n+.4)},420)}catch(e){}}
+function ringStop(){clearInterval(ringOsc)}
+
+/* ---------- reproducción con fundido entre dos videos ---------- */
+function playClip(name){
+  return new Promise(res=>{
+    $("sub").classList.remove("on");
+    if(okClip[name]===false || !okClip[name] && !cache[name]?.readyState){ return speakFallback(name).then(res); }
+    const nxt=vB, cur=vA; nxt.loop=false; nxt.muted=false; nxt.src=CLIP_DIR+name+".mp4";
+    nxt.onended=()=>res(); nxt.onerror=()=>speakFallback(name).then(res);
+    nxt.play().then(()=>{nxt.style.opacity=1;cur.style.opacity=0;cur.pause();vA=nxt;vB=cur}).catch(()=>speakFallback(name).then(res));
+  });
+}
+function idle(){
+  const nxt=vB,cur=vA;
+  if(okClip.escucha===false){cur.pause();return}
+  nxt.loop=true;nxt.muted=true;nxt.src=CLIP_DIR+"escucha.mp4";
+  nxt.play().then(()=>{nxt.style.opacity=1;cur.style.opacity=0;cur.pause();vA=nxt;vB=cur}).catch(()=>{});
+}
+/* si faltan los videos: voz del navegador + subtítulo (modo prueba) */
+function speakFallback(name){
+  return new Promise(res=>{
+    $("sub").textContent=LINES[name]; $("sub").classList.add("on");
+    const ss=window.speechSynthesis; if(!ss){setTimeout(res,3500);return}
+    const u=new SpeechSynthesisUtterance(LINES[name]); u.lang="es-AR"; u.rate=.9; u.pitch=.6;
+    const v=ss.getVoices().find(v=>/es/i.test(v.lang)&&/male|jorge|diego|pablo|raul/i.test(v.name))||ss.getVoices().find(v=>/^es/i.test(v.lang)); if(v)u.voice=v;
+    let done=false; const fin=()=>{if(!done){done=true;res()}}; u.onend=fin; u.onerror=fin;
+    ss.cancel(); ss.speak(u); setTimeout(fin, 900+LINES[name].length*75);
+  });
+}
+
+/* ---------- escuchar al chico ---------- */
+let dict=null; window.claude?.use?.("dictation").then(d=>dict=d).catch(()=>{});
+const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+
+function listen(step){
+  return new Promise(resolve=>{
+    let text="", finished=false, rec=null, vad=null, heardVoice=false, silenceT=null;
+    $("heard").textContent=""; $("listen").classList.add("on");
+    const help=$("help"); help.innerHTML="";
+    (step.help||[]).forEach(([label,val])=>{const b=document.createElement("button");b.textContent=label;b.onclick=()=>done(val||text||"·");help.appendChild(b)});
+    help.classList.add("on");
+    function done(t){ if(finished)return; finished=true; clearTimeout(timer); clearTimeout(silenceT);
+      try{rec&&rec.abort()}catch(e){} try{dict&&dict.stop()}catch(e){} if(vad)vad.stop=true;
+      $("listen").classList.remove("on"); help.classList.remove("on"); resolve(t); }
+    const setHeard=t=>{text=t; $("heard").textContent="“"+t+"”"};
+    const endSoon=()=>{clearTimeout(silenceT); silenceT=setTimeout(()=>done(text||"·"),1300)};
+
+    if(dict){ /* vista previa dentro de Claude */
+      try{ dict.onPartial(({text:t})=>{setHeard(t);endSoon()}); dict.onFinal(({text:t})=>{setHeard(t);endSoon()});
+        const mb=document.createElement("button"); mb.textContent="Tocá y hablale"; mb.style.background="var(--gold)";
+        mb.onclick=()=>{ dict.start().catch(()=>{}); clearTimeout(timer); timer=setTimeout(()=>done(text||"·"),LISTEN_MS); mb.textContent="Hablá ahora…" };
+        help.prepend(mb); }catch(e){}
+    } else if(SR){
+      try{ rec=new SR(); rec.lang="es-AR"; rec.interimResults=true; rec.continuous=true;
+        rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript+" ";setHeard(t.trim());endSoon()};
+        rec.onerror=()=>{}; rec.onend=()=>{ if(!finished && text) done(text) };
+        rec.start(); }catch(e){}
+    }
+    if(!dict && stream){ /* detector de voz por volumen, por si no hay reconocimiento */
+      vad={stop:false}; const a=ac||new (window.AudioContext||window.webkitAudioContext)(); ac=a;
+      const src=a.createMediaStreamSource(stream), an=a.createAnalyser(); an.fftSize=512; src.connect(an);
+      const buf=new Uint8Array(an.fftSize); let loud=0;
+      (function tick(){ if(vad.stop)return; an.getByteTimeDomainData(buf); let m=0; for(const x of buf)m=Math.max(m,Math.abs(x-128));
+        if(m>22){loud++; if(loud>4){heardVoice=true; clearTimeout(silenceT)}} else if(heardVoice && !text){ endSoon() }
+        requestAnimationFrame(tick)})();
+    }
+    timer=setTimeout(()=>done(text||(heardVoice?"·":"")), LISTEN_MS);
+  });
+}
+
+/* ---------- motor de la llamada ---------- */
+async function run(key){
+  while(key && S.alive){
+    const step=FLOW[key]; S.step=key;
+    const clip=typeof step.clip==="function"?step.clip():step.clip;
+    await playClip(clip); if(!S.alive)return;
+    if(!step.listen){ key=step.next(""); continue; }
+    idle();
+    let ans=await listen(step); if(!S.alive)return;
+    if(!ans && S.retry<1){ S.retry++; await playClip("repetir"); if(!S.alive)return; idle(); ans=await listen(step); if(!S.alive)return; }
+    S.retry=0;
+    const said=ans.replace("·","").trim();
+    if(step.wish && said){ S.wishes.push(said); $("wishTxt").textContent=said; $("wish").classList.add("on"); }
+    key=step.next(norm(ans));
+  }
+  if(S.alive) setTimeout(()=>finish(),600);
+}
+
+async function startCall(){
+  ringStop(); show("call"); S.alive=true; S.wishes=[]; S.retry=0; $("wish").classList.remove("on"); $("heard").textContent="";
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}) }catch(e){ stream=null }
+  try{ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}); $("me").srcObject=camStream; $("me").style.display="block" }catch(e){ $("me").style.display="none" }
+  S.t0=Date.now(); clockT=setInterval(()=>{const s=Math.floor((Date.now()-S.t0)/1000);$("clock").textContent=String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},500);
+  run("start");
+}
+function stopAll(){ S.alive=false; clearTimeout(timer); clearInterval(clockT); ringStop();
+  [vA,vB].forEach(v=>{v.pause()}); try{speechSynthesis.cancel()}catch(e){}
+  [stream,camStream].forEach(s=>s&&s.getTracks().forEach(t=>t.stop())); stream=camStream=null; }
+function finish(){
+  stopAll(); show("end");
+  $("endT").textContent="¡Feliz Navidad"+(S.name?", "+S.name:"")+"!";
+  const ul=$("endList"); ul.innerHTML=""; S.wishes.forEach(w=>{const li=document.createElement("li");li.textContent=w;ul.appendChild(li)});
+  $("endNote").style.display=S.wishes.length?"block":"none";
+  if(MUNDO_PIO_URL){$("pio").href=MUNDO_PIO_URL;$("pio").style.display="grid"}
+}
+
+$("go").onclick=()=>{ S.name=$("nom").value.trim();
+  S.benja=false; S.bruno=S.benja && S.sib==="hermanito"; show("ring"); ringStart();
+  try{ac&&ac.resume()}catch(e){} };
+$("answer").onclick=()=>{ /* desbloquea audio con el toque */ vA.muted=false; vA.play().catch(()=>{}); startCall(); };
+$("decline").onclick=()=>{ ringStop(); show("setup") };
+$("hang").onclick=()=>finish();
+$("again").onclick=()=>show("setup");
+}
+</script>
+</body>
+</html>
