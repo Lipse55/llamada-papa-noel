@@ -89,6 +89,7 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
 .top{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 18px 40px;background:linear-gradient(#000b,#0000);display:flex;justify-content:space-between;align-items:center;font-weight:800;z-index:3}
 .top .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:8px;box-shadow:0 0 10px var(--green)}
 .top .t{font-variant-numeric:tabular-nums;color:#ffffffcc}
+#camBtn{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 46px);width:28vw;max-width:120px;aspect-ratio:3/4;border-radius:14px;border:2px dashed #ffffff88;background:#0b1726cc;color:#fff;font-weight:800;font-size:13px;padding:8px;z-index:4;display:none;place-items:center;text-align:center}
 #me{position:absolute;left:auto;bottom:auto;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 46px);width:28vw;max-width:120px;height:auto;aspect-ratio:3/4;border-radius:14px;object-fit:cover;transform:scaleX(-1);border:2px solid #ffffff66;box-shadow:0 6px 20px #0008;z-index:4;display:none;background:#111}
 .bottom{position:absolute;left:0;right:0;bottom:0;padding:60px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c);display:grid;gap:12px;justify-items:center;z-index:3}
 #heard{min-height:26px;font-size:18px;font-weight:700;text-align:center;text-shadow:0 2px 8px #000;max-width:30em}
@@ -111,6 +112,7 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
   <video id="v1" playsinline preload="auto"></video>
   <video id="v2" playsinline preload="auto" style="opacity:0"></video>
   <video id="me" playsinline muted autoplay></video>
+  <button id="camBtn">Activar mi cámara</button>
   <div class="top"><span><span class="dot"></span>Papá Noel</span><span class="t" id="clock">00:00</span></div>
   <div id="wish"><b>Lista de Papá Noel</b><span id="wishTxt"></span></div>
   <div class="bottom">
@@ -298,10 +300,15 @@ async function run(key){
   if(S.alive) setTimeout(()=>finish(),600);
 }
 
+function showCam(){ const m=$("me"); m.srcObject=camStream; m.muted=true; m.style.display="block"; $("camBtn").style.display="none"; m.play().catch(()=>{}); }
+function camOff(){ $("me").style.display="none"; $("camBtn").style.display="grid"; }
+$("camBtn").onclick=async()=>{ try{ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}); showCam(); }catch(e){ $("camBtn").textContent="Cámara bloqueada: permitila en el candado de arriba" } };
 async function startCall(){
   ringStop(); show("call"); S.alive=true; S.wishes=[]; S.retry=0; $("wish").classList.remove("on"); $("heard").textContent="";
-  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}) }catch(e){ stream=null }
-  try{ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}); $("me").srcObject=camStream; $("me").style.display="block" }catch(e){ $("me").style.display="none" }
+  stream=null; camStream=null;
+  try{ const st=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:"user"}});
+       stream=new MediaStream(st.getAudioTracks()); camStream=new MediaStream(st.getVideoTracks()); showCam(); }
+  catch(e){ try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}) }catch(e2){ stream=null } camOff(); }
   S.t0=Date.now(); clockT=setInterval(()=>{const s=Math.floor((Date.now()-S.t0)/1000);$("clock").textContent=String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},500);
   run("start");
 }
