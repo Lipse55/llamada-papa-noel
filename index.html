@@ -106,6 +106,17 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
 #wish span{font-weight:700;font-size:15px}
 #sub{font-size:15px;color:#fff;text-align:center;max-width:30em;text-shadow:0 2px 6px #000;display:none}
 #sub.on{display:block}
+#count{position:absolute;inset:0;display:none;place-items:center;z-index:6;font:400 clamp(120px,40vw,220px)/1 "DM Serif Display",serif;color:#fff;text-shadow:0 6px 30px #000a}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7;transition:opacity .5s}
+#photo{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#0b1726ee;overflow-y:auto}
+#photo.on{display:flex}
+#shot{width:min(86vw,380px);border-radius:16px;box-shadow:0 14px 40px #000a;transform:rotate(-1.5deg)}
+#photo .row{display:grid;gap:10px;width:min(86vw,380px)}
+#photo .row button,#photo .row a{min-height:54px;border-radius:999px;font-weight:800;font-size:18px;display:grid;place-items:center;text-decoration:none}
+#shareBtn{background:var(--green);color:#fff}
+#saveBtn{background:#ffffffe6;color:#0b1726}
+#nextBtn{background:transparent;color:#fff;border:2px solid #ffffff55!important}
+#photo p{margin:0;color:var(--mut);font-size:14px;text-align:center}
 </style>
 <section id="call" class="screen">
   <div class="poster"></div>
@@ -115,6 +126,10 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
   <button id="camBtn">Activar mi cámara</button>
   <div class="top"><span><span class="dot"></span>Papá Noel</span><span class="t" id="clock">00:00</span></div>
   <div id="wish"><b>Lista de Papá Noel</b><span id="wishTxt"></span></div>
+  <div id="count"></div><div id="flash"></div>
+  <div id="photo"><img id="shot" alt="Foto con Papá Noel">
+    <div class="row"><button id="shareBtn">Compartir la foto</button><a id="saveBtn" href="#" download="foto-con-papa-noel.jpg">Guardar foto</a><button id="nextBtn">Seguir con Papá Noel</button></div>
+    <p id="shareTip">Compartila en tus redes y etiquetanos</p></div>
   <div class="bottom">
     <div id="sub"></div>
     <div id="heard"></div>
@@ -136,6 +151,8 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
 <section id="end" class="screen">
   <h2 id="endT">¡Feliz Navidad!</h2>
   <p class="small" id="endS">Llamada terminada</p>
+  <img id="endShot" alt="Foto con Papá Noel" style="display:none;width:min(70vw,300px);border-radius:14px;box-shadow:0 10px 30px #0008;transform:rotate(-1.5deg)">
+  <button class="big" id="endShare" style="display:none">Compartir la foto</button>
   <div class="note" id="endNote"><b>Para los papás: lo que pidió</b><ul id="endList"></ul></div>
   <a class="big" id="pio" style="display:none;place-items:center;text-decoration:none" href="#">Seguir jugando en Mundo Pío</a>
   <button class="ghost" id="again">Volver a llamar</button>
@@ -147,6 +164,8 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
 const MUNDO_PIO_URL = "";          // poné acá el link de Mundo Pío (ej.: "https://mundopio.com")
 const CLIP_DIR = "";
 const LISTEN_MS = 8000;            // tiempo que espera la respuesta del chico
+const TAG = "";                    // usuario de Instagram para etiquetar (ej.: "@mundopio")
+const SHARE_LINK = "https://lipse55.github.io/llamada-papa-noel/";
 /* =========================== */
 
 const LINES = {
@@ -158,6 +177,8 @@ const LINES = {
  porto_regular:"Jo, jo, nadie es perfecto, ¿sabés? Lo importante es intentar ser un poquito mejor cada día: ayudar en casa, compartir y hacer caso. Ahora decime... ¿qué te gustaría que te traiga para Navidad?",
  regalo:"¡Mmm, qué buena idea! Ya lo anoto en mi lista especial y se la paso a los duendes. Voy a hacer todo lo posible. ¿Y hay algo más que me quieras contar?",
  charla:"¡Jo, jo, jo! ¡Me encanta charlar con vos! Te cuento un secreto: mi amigo Pío te va a acompañar estos días con juegos, cuentos y canciones. ¡Portate lindo con él!",
+ foto:"¡Jo, jo, jo! Antes de irme, ¿querés que nos saquemos una foto juntos? ¡Mirá a la cámara y sonreí bien grande!",
+ foto_lista:"¡Jo, jo, jo! ¡Qué linda foto! La voy a guardar en mi álbum especial del Polo Norte.",
  consejo:"Y te pido algo muy importante: en Nochebuena andá a dormir temprano, porque si estás despierto no puedo pasar a dejar los regalos. ¿Me lo prometés?",
  despedida:"¡Muy bien! Bueno, me tengo que ir, que los renos me están esperando. ¡Te mando un abrazo enorme! ¡Feliz Navidad! ¡Jo, jo, jo!",
  pregunta_hermanito:"¡Ah! Y me contaron mis duendes que tenés un hermanito. ¿Cómo se llama?",
@@ -184,7 +205,8 @@ const FLOW = {
  hermano_q:{clip:()=>S.bruno?"hermano_bruno":"pregunta_"+S.sib, listen:true, help:[["Ya respondió",""]], next:()=> "hermano_r"},
  hermano_r:{clip:()=>S.bruno?"resp_bruno":"resp_"+S.sib, listen:true, help:[["Ya respondió",""]], next:()=> "charla"},
  charla: {clip:"charla", listen:false, next:()=> "consejo"},
- consejo:{clip:"consejo", listen:true, help:[["Ya respondió",""]], next:()=> "despedida"},
+ consejo:{clip:"consejo", listen:true, help:[["Ya respondió",""]], next:()=> "foto"},
+ foto:{clip:"foto", photo:true, next:()=> "despedida"},
  despedida:{clip:"despedida", listen:false, next:()=> null}
 };
 
@@ -283,11 +305,77 @@ function listen(step){
 }
 
 /* ---------- motor de la llamada ---------- */
+/* ---------- foto de recuerdo ---------- */
+let shotFile=null;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function photoFlow(){
+  return new Promise(resolve=>{
+    const help=$("help"); help.innerHTML="";
+    const take=document.createElement("button"); take.textContent="Sacar la foto"; take.style.background="var(--gold)"; take.style.fontSize="18px";
+    const no=document.createElement("button"); no.textContent="Ahora no";
+    help.append(take,no); help.classList.add("on");
+    no.onclick=()=>{ help.classList.remove("on"); resolve(false) };
+    take.onclick=async()=>{
+      help.classList.remove("on");
+      const c=$("count"); c.style.display="grid";
+      for(const n of ["3","2","1"]){ c.textContent=n; await wait(850); if(!S.alive){c.style.display="none";return resolve(false)} }
+      c.style.display="none";
+      const f=$("flash"); f.style.transition="none"; f.style.opacity=1; f.offsetWidth; f.style.transition="opacity .6s"; f.style.opacity=0;
+      try{ await makePhoto() }catch(e){ return resolve(false) }
+      $("photo").classList.add("on");
+      $("nextBtn").onclick=()=>{ $("photo").classList.remove("on"); resolve(true) };
+    };
+  });
+}
+function cover(ctx,src,sw,sh,x,y,w,h,mirror,fy){
+  const r=Math.max(w/sw,h/sh), dw=sw*r, dh=sh*r, dx=x+(w-dw)/2, dy=y+(h-dh)*(fy??.5);
+  ctx.save(); rr(ctx,x,y,w,h,30); ctx.clip();
+  if(mirror){ ctx.translate(x*2+w,0); ctx.scale(-1,1); }
+  ctx.drawImage(src,dx,dy,dw,dh); ctx.restore();
+}
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h); }
+async function makePhoto(){
+  try{ await document.fonts.load('64px "DM Serif Display"'); await document.fonts.load('800 30px Nunito') }catch(e){}
+  const W=1080,H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d");
+  const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#24476b"); g.addColorStop(1,"#0b1726"); x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.fillStyle="#ffffff"; for(let i=0;i<140;i++){ x.globalAlpha=.25+Math.random()*.5; x.beginPath(); x.arc(Math.random()*W,Math.random()*H,1+Math.random()*3.5,0,7); x.fill(); } x.globalAlpha=1;
+  x.textAlign="center"; x.fillStyle="#fff"; x.font='64px "DM Serif Display", Georgia, serif'; x.fillText("¡Hablé con Papá Noel!",W/2,120);
+  const sv=vA, me=$("me"), cam=camStream && me.videoWidth;
+  const santaImg = sv.videoWidth ? sv : await new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.src=CLIP_DIR+"santa.jpg"});
+  const sw=santaImg.videoWidth||santaImg.naturalWidth, sh=santaImg.videoHeight||santaImg.naturalHeight;
+  x.fillStyle="#f3c454";
+  if(cam){
+    rr(x,52,162,484,776,36); x.fill(); rr(x,544,162,484,776,36); x.fill();
+    cover(x,santaImg,sw,sh,60,170,468,760,false,.35);
+    cover(x,me,me.videoWidth,me.videoHeight,552,170,468,760,true,.4);
+  } else {
+    rr(x,112,162,856,776,36); x.fill(); cover(x,santaImg,sw,sh,120,170,840,760,false,.35);
+  }
+  const who = S.name ? S.name+" y Papá Noel" : "Mi llamada con Papá Noel";
+  x.fillStyle="#f3c454"; x.font='64px "DM Serif Display", Georgia, serif'; x.fillText(who,W/2,1035,W-100);
+  x.fillStyle="#dfe7f1"; x.font='800 38px Nunito, Arial, sans-serif'; x.fillText("Navidad 2026 · desde el Polo Norte",W/2,1100);
+  x.fillStyle="#ffffffaa"; x.font='700 28px Nunito, Arial, sans-serif';
+  if(TAG) x.fillText(TAG,W/2,1235);
+  x.fillText("Hacé tu llamada: "+SHARE_LINK.replace(/^https?:\/\//,""),W/2,1290,W-80);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.92));
+  shotFile=new File([blob],"foto-con-papa-noel.jpg",{type:"image/jpeg"});
+  const url=URL.createObjectURL(blob); $("shot").src=url; $("saveBtn").href=url;
+  $("shareTip").textContent = TAG ? "Compartila en tus redes y etiquetanos: "+TAG : "Compartila en tus redes y etiquetanos";
+}
+const shareText=()=>"¡"+(S.name||"Hoy")+" habló con Papá Noel! 🎅🎄 "+(TAG?TAG+" ":"")+"Hacé tu llamada acá: "+SHARE_LINK+" #Navidad #PapáNoel #LlamadaConPapáNoel #NavidadEnFamilia #Navidad2026";
+$("endShare").onclick=()=>$("shareBtn").onclick();
+$("shareBtn").onclick=async()=>{
+  const t=shareText();
+  try{ if(shotFile && navigator.canShare && navigator.canShare({files:[shotFile]})){ await navigator.share({files:[shotFile],text:t}); return; } }catch(e){ if(e.name==="AbortError")return; }
+  try{ if(navigator.share){ await navigator.share({text:t}); return; } }catch(e){ if(e.name==="AbortError")return; }
+  location.href="https://wa.me/?text="+encodeURIComponent(t);
+};
 async function run(key){
   while(key && S.alive){
     const step=FLOW[key]; S.step=key;
     const clip=typeof step.clip==="function"?step.clip():step.clip;
     await playClip(clip); if(!S.alive)return;
+    if(step.photo){ idle(); const took=await photoFlow(); if(!S.alive)return; if(took){ await playClip("foto_lista"); if(!S.alive)return; } key=step.next(""); continue; }
     if(!step.listen){ key=step.next(""); continue; }
     idle();
     let ans=await listen(step); if(!S.alive)return;
@@ -304,7 +392,7 @@ function showCam(){ const m=$("me"); m.srcObject=camStream; m.muted=true; m.styl
 function camOff(){ $("me").style.display="none"; $("camBtn").style.display="grid"; }
 $("camBtn").onclick=async()=>{ try{ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}); showCam(); }catch(e){ $("camBtn").textContent="Cámara bloqueada: permitila en el candado de arriba" } };
 async function startCall(){
-  ringStop(); show("call"); S.alive=true; S.wishes=[]; S.retry=0; $("wish").classList.remove("on"); $("heard").textContent="";
+  ringStop(); show("call"); $("photo").classList.remove("on"); shotFile=null; S.alive=true; S.wishes=[]; S.retry=0; $("wish").classList.remove("on"); $("heard").textContent="";
   stream=null; camStream=null;
   try{ const st=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:"user"}});
        stream=new MediaStream(st.getAudioTracks()); camStream=new MediaStream(st.getVideoTracks()); showCam(); }
@@ -320,6 +408,7 @@ function finish(){
   $("endT").textContent="¡Feliz Navidad"+(S.name?", "+S.name:"")+"!";
   const ul=$("endList"); ul.innerHTML=""; S.wishes.forEach(w=>{const li=document.createElement("li");li.textContent=w;ul.appendChild(li)});
   $("endNote").style.display=S.wishes.length?"block":"none";
+  $("endShot").style.display=$("endShare").style.display=shotFile?"block":"none"; if(shotFile)$("endShot").src=$("shot").src;
   if(MUNDO_PIO_URL){$("pio").href=MUNDO_PIO_URL;$("pio").style.display="grid"}
 }
 
