@@ -475,7 +475,7 @@ async function saludoFinal(){ /* Papá Noel se queda en pantalla saludando y rec
 /* ---------- cámara y micrófono ---------- */
 const UA=navigator.userAgent, ANDROID=/Android/i.test(UA), IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
 const EN_APP=/FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|; wv\)/i.test(UA);   // navegador de adentro de otra app
-const ENMARCADA=window.self!==window.top;                                                   // vista previa de Claude: ahí no hay cámara
+const ENMARCADA=window.self!==window.top||/claude/.test(location.hostname);                                                   // vista previa de Claude: ahí no hay cámara
 const gum=c=>navigator.mediaDevices?navigator.mediaDevices.getUserMedia(c):Promise.reject(new Error("sin soporte"));
 const CAMARA={facingMode:"user"};
 const viva=m=>m&&m.getTracks().some(t=>t.readyState==="live");
