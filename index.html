@@ -36,6 +36,7 @@ background:radial-gradient(120% 70% at 50% 0%,#24476b 0%,var(--night) 70%);overf
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg3{grid-template-columns:1fr 1fr 1fr}
 .seg button{padding:12px;border-radius:14px;background:#ffffff12;color:var(--snow);font-weight:800;min-height:48px}
+.seg3 button{padding:12px 4px;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--gold);color:#1b1300}
 .big{width:min(420px,100%);min-height:60px;border-radius:999px;background:var(--green);color:#fff;font-weight:800;font-size:20px;box-shadow:0 10px 30px #1fa46355}
 .small{font-size:13px;color:var(--mut)}
@@ -52,9 +53,36 @@ background:radial-gradient(120% 70% at 50% 0%,#24476b 0%,var(--night) 70%);overf
     <div class="seg" id="gen"><button type="button" data-g="nene" aria-pressed="true">“Campeón”</button><button type="button" data-g="nena" aria-pressed="false">“Princesa”</button></div></div>
     <div><label>¿Tiene hermanitos?</label>
     <div class="seg seg3" id="sib"><button type="button" data-s="" aria-pressed="true">No</button><button type="button" data-s="hermanito" aria-pressed="false">Hermanito</button><button type="button" data-s="hermanita" aria-pressed="false">Hermanita</button></div></div>
+    <div id="sibBox" hidden><label for="sibNom" id="sibLbl">¿Cómo se llama el hermanito?</label>
+    <input type="text" id="sibNom" autocomplete="off" placeholder="Ej.: Mateo" maxlength="24"></div>
   </form>
   <button class="big" id="go">Llamar a Papá Noel</button>
-  <p class="small">Subí el volumen y permití el micrófono. No se graba ni se guarda nada.</p>
+  <p class="small">Subí el volumen y tocá “Permitir” cuando pida cámara y micrófono. No se graba ni se guarda nada.</p>
+</section>
+
+<style>
+#perm{flex-direction:column;align-items:center;justify-content:safe center;gap:18px;text-align:center;background:radial-gradient(120% 70% at 50% 50%,#24476b 0%,var(--night) 75%);overflow-y:auto}
+#perm .ico{font-size:76px;line-height:1;animation:bounce 1.2s ease-in-out infinite}
+#perm h2,#bye b,#end h2{text-wrap:balance}
+#perm h2{font-size:clamp(32px,8.5vw,44px)}
+#perm p{margin:0;max-width:24em;font-size:18px}
+#perm ol{margin:0;padding:16px 18px 16px 40px;text-align:left;background:#ffffff14;border-radius:18px;width:min(420px,100%);display:grid;gap:8px;font-weight:700}
+#perm a.big{display:grid;place-items:center;text-decoration:none}
+#perm [hidden]{display:none!important}
+#ringCam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+#ring.cam #ringCam{display:block}
+#ring.cam::after{content:"";position:absolute;inset:0;background:linear-gradient(#000b,#0003 45%,#000b)}
+#ring>.who,#ring>.btns{position:relative;z-index:2}
+#ring.cam .sub{color:#fff;text-shadow:0 2px 8px #000}
+</style>
+<section id="perm" class="screen">
+  <div class="ico" aria-hidden="true">📷</div>
+  <h2 id="permT"></h2>
+  <p id="permP"></p>
+  <ol id="permSteps" hidden></ol>
+  <a class="big" id="permOpen" hidden></a>
+  <button class="big" id="permTry" hidden>Permitir cámara</button>
+  <button class="ghost" id="permSkip" hidden>Seguir sin cámara</button>
 </section>
 
 <style>
@@ -74,6 +102,7 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
 .cap{display:grid;gap:8px;justify-items:center;font-size:14px;color:var(--mut)}
 </style>
 <section id="ring" class="screen">
+  <video id="ringCam" playsinline muted autoplay></video>
   <div class="who"><img src="santa.jpg" alt=""><h2>Papá Noel</h2><div class="sub">Videollamada · Polo Norte</div></div>
   <div class="btns">
     <div class="cap"><button class="round no" id="decline" aria-label="Rechazar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.2.3-4.6.8v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.6 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13.1A1 1 0 0 1 0 12.4c0-.3.1-.5.3-.7C3.4 8.8 7.5 7 12 7s8.6 1.8 11.7 4.7c.2.2.3.4.3.7 0 .3-.1.5-.3.7l-2.5 2.5c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.6-1.3-2.6-1.8-.3-.2-.6-.5-.6-.9V9.8C15.2 9.3 13.6 9 12 9z"/></svg></button>Rechazar</div>
@@ -108,6 +137,13 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
 #sub.on{display:block}
 #count{position:absolute;inset:0;display:none;place-items:center;z-index:6;font:400 clamp(120px,40vw,220px)/1 "DM Serif Display",serif;color:#fff;text-shadow:0 6px 30px #000a}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7;transition:opacity .5s}
+#bye{position:absolute;inset:0;z-index:5;display:grid;align-content:end;justify-items:center;gap:6px;padding:0 20px 17vh;text-align:center;pointer-events:none;opacity:0;transition:opacity .9s;background:linear-gradient(#0000 45%,#0b1726e6)}
+#bye.on{opacity:1}
+#bye b{font:400 clamp(40px,11vw,64px)/1.05 "DM Serif Display",Georgia,serif;text-shadow:0 4px 20px #000}
+#bye span{font-weight:800;font-size:18px;text-shadow:0 2px 8px #000}
+#fade{position:absolute;inset:0;z-index:9;background:var(--night);opacity:0;pointer-events:none;transition:opacity .8s}
+#fade.on{opacity:1}
+#call.bye .bottom,#call.bye #wish{opacity:0;pointer-events:none;transition:opacity .5s}
 #photo{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#0b1726ee;overflow-y:auto}
 #photo.on{display:flex}
 #shot{width:min(86vw,380px);border-radius:16px;box-shadow:0 14px 40px #000a;transform:rotate(-1.5deg)}
@@ -126,7 +162,8 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
   <button id="camBtn">Activar mi cámara</button>
   <div class="top"><span><span class="dot"></span>Papá Noel</span><span class="t" id="clock">00:00</span></div>
   <div id="wish"><b>Lista de Papá Noel</b><span id="wishTxt"></span></div>
-  <div id="count"></div><div id="flash"></div>
+  <div id="bye"><b id="byeT"></b><span>Papá Noel pasa en Nochebuena</span></div>
+  <div id="count"></div><div id="flash"></div><div id="fade"></div>
   <div id="photo"><img id="shot" alt="Foto con Papá Noel">
     <div class="row"><button id="shareBtn">Compartir la foto</button><a id="saveBtn" href="#" download="foto-con-papa-noel.jpg">Guardar foto</a><button id="nextBtn">Seguir con Papá Noel</button></div>
     <p id="shareTip">Compartila en tus redes y etiquetanos</p></div>
@@ -141,6 +178,10 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
 
 <style>
 #end{flex-direction:column;align-items:center;justify-content:safe center;gap:16px;text-align:center;background:radial-gradient(120% 70% at 50% 0%,#24476b 0%,var(--night) 70%);overflow-y:auto}
+#end.on{animation:endIn .9s ease both}
+@keyframes endIn{from{opacity:0}}
+#end .avatar{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:50% 38%;border:4px solid var(--gold);box-shadow:0 10px 40px #0008}
+#again{border:0;min-height:48px;width:auto;padding:0 20px;color:var(--mut);text-decoration:underline;text-underline-offset:4px}
 #end h2{font-size:clamp(34px,9vw,50px)}
 #end .note{background:#fffdf5;color:#3a2a10;border-radius:18px;padding:16px 18px;width:min(420px,100%);text-align:left;transform:rotate(-1.5deg)}
 #end .note b{font-family:"DM Serif Display",serif;font-weight:400;color:var(--red);font-size:20px}
@@ -149,13 +190,14 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
 #pio{display:none}
 </style>
 <section id="end" class="screen">
+  <img class="avatar" id="endAva" src="santa.jpg" alt="Papá Noel">
   <h2 id="endT">¡Feliz Navidad!</h2>
-  <p class="small" id="endS">Llamada terminada</p>
+  <p class="small" id="endS">Papá Noel ya salió con los renos</p>
   <img id="endShot" alt="Foto con Papá Noel" style="display:none;width:min(70vw,300px);border-radius:14px;box-shadow:0 10px 30px #0008;transform:rotate(-1.5deg)">
   <button class="big" id="endShare" style="display:none">Compartir la foto</button>
   <div class="note" id="endNote"><b>Para los papás: lo que pidió</b><ul id="endList"></ul></div>
   <a class="big" id="pio" style="display:none;place-items:center;text-decoration:none" href="#">Seguir jugando en Mundo Pío</a>
-  <button class="ghost" id="again">Volver a llamar</button>
+  <button class="ghost" id="again">Hacer otra llamada</button>
 </section>
 
 <script>
@@ -169,6 +211,7 @@ const SHARE_LINK = "https://lipse55.github.io/llamada-papa-noel/";
 /* =========================== */
 
 const LINES = {
+ saludo_benja:"¡Jo, jo, jo! ¡Hola, Benja! ¡Qué alegría verte! Soy Papá Noel y te estoy llamando desde el Polo Norte. ¿Cómo estás?",
  saludo_nene:"¡Jo, jo, jo! ¡Hola, campeón! ¡Qué alegría verte! Soy Papá Noel y te estoy llamando desde el Polo Norte. ¿Cómo estás?",
  saludo_nena:"¡Jo, jo, jo! ¡Hola, princesa! ¡Qué alegría verte! Soy Papá Noel y te estoy llamando desde el Polo Norte. ¿Cómo estás?",
  estado_bien:"¡Qué bueno escuchar eso! Acá en el Polo Norte hace muchísimo frío, pero los duendes y yo estamos felices preparando los regalos. Contame una cosa... ¿te portaste bien este año?",
@@ -176,7 +219,6 @@ const LINES = {
  porto_bien:"¡Eso mismo me contaron mis duendes! Estoy muy orgulloso de vos. Ahora decime... ¿qué te gustaría que te traiga para Navidad?",
  porto_regular:"Jo, jo, nadie es perfecto, ¿sabés? Lo importante es intentar ser un poquito mejor cada día: ayudar en casa, compartir y hacer caso. Ahora decime... ¿qué te gustaría que te traiga para Navidad?",
  regalo:"¡Mmm, qué buena idea! Ya lo anoto en mi lista especial y se la paso a los duendes. Voy a hacer todo lo posible. ¿Y hay algo más que me quieras contar?",
- charla:"¡Jo, jo, jo! ¡Me encanta charlar con vos! Te cuento un secreto: mi amigo Pío te va a acompañar estos días con juegos, cuentos y canciones. ¡Portate lindo con él!",
  foto:"¡Jo, jo, jo! Antes de irme, ¿querés que nos saquemos una foto juntos? ¡Mirá a la cámara y sonreí bien grande!",
  foto_lista:"¡Jo, jo, jo! ¡Qué linda foto! La voy a guardar en mi álbum especial del Polo Norte.",
  consejo:"Y te pido algo muy importante: en Nochebuena andá a dormir temprano, porque si estás despierto no puedo pasar a dejar los regalos. ¿Me lo prometés?",
@@ -202,28 +244,28 @@ const FLOW = {
  porto_bien:   {clip:"porto_bien", listen:true, wish:true, help:[["Ya respondió",""]], next:()=> "regalo"},
  porto_regular:{clip:"porto_regular", listen:true, wish:true, help:[["Ya respondió",""]], next:()=> "regalo"},
  regalo: {clip:"regalo", listen:true, help:[["Ya respondió",""]], next:()=> S.sib?"hermano_q":"consejo"},
- hermano_q:{clip:()=>S.bruno?"hermano_bruno":"pregunta_"+S.sib, listen:true, help:[["Ya respondió",""]], next:()=> "hermano_r"},
- hermano_r:{clip:()=>S.bruno?"resp_bruno":"resp_"+S.sib, listen:true, help:[["Ya respondió",""]], next:()=> "consejo"},
- charla: {clip:"charla", listen:false, next:()=> "consejo"},
+ hermano_q:{clip:()=>S.sibVoz?"@q":"pregunta_"+S.sib, listen:true, help:[["Ya respondió",""]], next:()=> "hermano_r"},
+ hermano_r:{clip:()=>S.sibVoz?"@r":"resp_"+S.sib, listen:true, help:[["Ya respondió",""]], next:()=> "consejo"},
  consejo:{clip:"consejo", listen:true, help:[["Ya respondió",""]], next:()=> "foto"},
  foto:{clip:"foto", photo:true, next:()=> "despedida"},
  despedida:{clip:"despedida", listen:false, next:()=> null}
 };
 
 const $ = id => document.getElementById(id);
-const S = {g:"nene", sib:"", benja:false, bruno:false, name:"", wishes:[], t0:0, retry:0, step:null, alive:false};
+const S = {g:"nene", sib:"", benja:false, sibName:"", sibVoz:null, name:"", wishes:[], t0:0, retry:0, step:null, alive:false};
 let vA=$("v1"), vB=$("v2"), timer=null, clockT=null, stream=null, camStream=null;
 
 /* ---------- pantallas ---------- */
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
 $("gen").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.g=b.dataset.g;[...$("gen").children].forEach(x=>x.setAttribute("aria-pressed",x===b))});
-$("sib").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.sib=b.dataset.s;[...$("sib").children].forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("sib").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.sib=b.dataset.s;[...$("sib").children].forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("sibBox").hidden=!S.sib; if(S.sib){ $("sibLbl").textContent="¿Cómo se llama "+(S.sib==="hermanita"?"la hermanita?":"el hermanito?"); $("sibNom").placeholder=S.sib==="hermanita"?"Ej.: Sofía":"Ej.: Mateo"; $("sibNom").focus(); }});
 $("f").addEventListener("submit",e=>{e.preventDefault();$("go").click()});
 
 /* ---------- precarga de videos ---------- */
 const cache={}; const okClip={};
 function preload(){
-  Object.keys(LINES).concat(["escucha"]).forEach(n=>{
+  Object.keys(LINES).concat(["escucha","boca_q","boca_r"]).forEach(n=>{
     const v=document.createElement("video"); v.preload="auto"; v.muted=true; v.src=CLIP_DIR+n+".mp4";
     v.onloadeddata=()=>okClip[n]=true; v.onerror=()=>okClip[n]=false; cache[n]=v; v.load();
   });
@@ -252,6 +294,40 @@ function idle(){
   if(okClip.escucha===false){cur.pause();return}
   nxt.loop=true;nxt.muted=true;nxt.src=CLIP_DIR+"escucha.mp4";
   nxt.play().then(()=>{nxt.style.opacity=1;cur.style.opacity=0;cur.pause();vA=nxt;vB=cur}).catch(()=>{});
+}
+/* ---------- nombres de hermanitos dichos por Papá Noel ----------
+   nombres.json dice en qué archivo está cada nombre. Si el nombre no está, Papá Noel lo pregunta. */
+let NOM=null; const nomReady=fetch(CLIP_DIR+"nombres.json").then(r=>r.ok?r.json():null).then(j=>NOM=j).catch(()=>{});
+const limpio=s=>norm(s).replace(/[^a-z ]/g,"").replace(/ +/g," ").trim();
+async function cargarNombre(nombre,sib){
+  await nomReady; if(!NOM||!nombre)return null;
+  const g=sib==="hermanita"?"g":"b", c=limpio(nombre), al=x=>NOM.alias[x]||x;
+  const k=[c,c.split(" ")[0]].map(al).find(x=>NOM[g][x]); if(!k)return null;
+  const [pack,off,lq,lr,mq,mr]=NOM[g][k];
+  const trae=async(f,a,n)=>{ const r=await fetch(CLIP_DIR+f,{headers:{Range:"bytes="+a+"-"+(a+n-1)}}); if(!r.ok)throw 0; const b=await r.arrayBuffer(); return r.status===206?b:b.slice(a,a+n) };
+  const [b,t]=await Promise.all([trae(NOM.pre+pack+".bin",off,lq+lr),trae(NOM.pre+"0.bin",...NOM.cola[g])]);
+  const r=new Uint8Array(lr+t.byteLength); r.set(new Uint8Array(b,lq,lr)); r.set(new Uint8Array(t),lr);
+  const A=audio(), dec=x=>new Promise((ok,no)=>{const p=A.decodeAudioData(x,ok,no); p&&p.catch&&p.catch(no)});
+  return {q:{buf:await dec(b.slice(0,lq)),map:mq}, r:{buf:await dec(r.buffer),map:mr}};
+}
+function audio(){ return ac=ac||new (window.AudioContext||window.webkitAudioContext)() }
+/* el video va mudo y sigue el ritmo de la voz, así la boca acompaña cada nombre */
+function playNombre(k){
+  const {buf,map}=S.sibVoz[k], otro=()=>playClip((k==="q"?"pregunta_":"resp_")+S.sib);
+  return new Promise(res=>{
+    const nxt=vB,cur=vA; let src=null,iv=null,done=false;
+    const fin=f=>{ if(done)return; done=true; clearInterval(iv); clearTimeout(guard); try{src&&src.stop()}catch(e){} nxt.playbackRate=1; f?f().then(res):res() };
+    const guard=setTimeout(()=>{ if(!src)fin(otro) },6000);
+    nxt.loop=false; nxt.muted=true; nxt.onended=null; nxt.onerror=()=>fin(otro); nxt.src=CLIP_DIR+"boca_"+k+".mp4";
+    nxt.play().then(async()=>{
+      if(done)return; try{await ac.resume()}catch(e){} if(ac.state!=="running")return fin(otro);
+      nxt.style.opacity=1;cur.style.opacity=0;cur.pause();vA=nxt;vB=cur;
+      src=ac.createBufferSource(); src.buffer=buf; src.connect(ac.destination); const t0=ac.currentTime; src.onended=()=>fin(); src.start();
+      const en=t=>{const x=t/.2,i=Math.min(map.length-1,Math.floor(x)),j=Math.min(map.length-1,i+1);return (map[i]+(map[j]-map[i])*(x-i))/50};
+      iv=setInterval(()=>{ if(!S.alive)return fin(); const t=ac.currentTime-t0; if(t>buf.duration+.4)return fin();
+        const r=Math.max(.4,Math.min(2,(en(t+.35)-nxt.currentTime)/.35)); if(Math.abs(r-nxt.playbackRate)>.08)nxt.playbackRate=r; },150);
+    }).catch(()=>fin(otro));
+  });
 }
 /* si faltan los videos: voz del navegador + subtítulo (modo prueba) */
 function speakFallback(name){
@@ -375,7 +451,8 @@ async function run(key){
   while(key && S.alive){
     const step=FLOW[key]; S.step=key;
     const clip=typeof step.clip==="function"?step.clip():step.clip;
-    await playClip(clip); if(!S.alive)return;
+    if(key==="hermano_r"&&S.sibName) $("heard").textContent="Un abrazo para "+S.sibName+" 🎄";
+    await (clip[0]==="@"?playNombre(clip[1]):playClip(clip)); if(!S.alive)return;
     if(step.photo){ idle(); const took=await photoFlow(); if(!S.alive)return; if(took){ await playClip("foto_lista"); if(!S.alive)return; } key=step.next(""); continue; }
     if(!step.listen){ key=step.next(""); continue; }
     idle();
@@ -386,38 +463,95 @@ async function run(key){
     if(step.wish && said){ S.wishes.push(said); $("wishTxt").textContent=said; $("wish").classList.add("on"); }
     key=step.next(norm(ans));
   }
-  if(S.alive) setTimeout(()=>finish(),600);
+  if(S.alive) await saludoFinal();
 }
 
-function showCam(){ const m=$("me"); m.srcObject=camStream; m.muted=true; m.style.display="block"; $("camBtn").style.display="none"; m.play().catch(()=>{}); }
-function camOff(){ $("me").style.display="none"; $("camBtn").style.display="grid"; }
-$("camBtn").onclick=async()=>{ try{ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}); showCam(); }catch(e){ $("camBtn").textContent="Cámara bloqueada: permitila en el candado de arriba" } };
+async function saludoFinal(){ /* Papá Noel se queda en pantalla saludando y recién después se apaga */
+  idle(); $("byeT").textContent="¡Feliz Navidad"+(S.name?", "+S.name:"")+"!";
+  $("call").classList.add("bye"); $("bye").classList.add("on"); await wait(4200); if(!S.alive)return;
+  $("fade").classList.add("on"); await wait(850); if(S.alive) finish();
+}
+
+/* ---------- cámara y micrófono ---------- */
+const UA=navigator.userAgent, ANDROID=/Android/i.test(UA), IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const EN_APP=/FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|; wv\)/i.test(UA);   // navegador de adentro de otra app
+const ENMARCADA=window.self!==window.top;                                                   // vista previa de Claude: ahí no hay cámara
+const gum=c=>navigator.mediaDevices?navigator.mediaDevices.getUserMedia(c):Promise.reject(new Error("sin soporte"));
+const CAMARA={facingMode:"user"};
+const viva=m=>m&&m.getTracks().some(t=>t.readyState==="live");
+function setCam(st){ camStream=st; for(const id of ["me","ringCam"]){const m=$(id); m.srcObject=st; m.muted=true; m.play().catch(()=>{})}
+  $("ring").classList.add("cam"); $("me").style.display="block"; $("camBtn").style.display="none"; }
+async function pedirMedios(){
+  try{ const st=await gum({audio:true,video:CAMARA}); stream=new MediaStream(st.getAudioTracks()); setCam(new MediaStream(st.getVideoTracks())); return true; }
+  catch(e){ console.log("medios",e.name); }
+  try{ setCam(await gum({video:CAMARA})); }catch(e){}
+  if(!viva(stream)) try{ stream=await gum({audio:true}) }catch(e){ stream=null }
+  return viva(camStream);
+}
+function permUI(estado){
+  const mal=estado==="mal";
+  $("permT").textContent=mal?"Papá Noel todavía no te ve":"Tocá “Permitir”";
+  $("permP").textContent=mal?"Tocá el botón verde y después “Permitir”.":"Así Papá Noel te ve y te escucha durante la llamada.";
+  $("permTry").hidden=$("permSkip").hidden=!mal; $("permSteps").hidden=$("permOpen").hidden=true; $("permTry").className="big";
+}
+async function permMal(){
+  permUI("mal"); const o=$("permOpen"); o.removeAttribute("target");
+  if(ENMARCADA||EN_APP||!navigator.mediaDevices){
+    $("permP").textContent="Acá adentro la cámara no funciona. Abrí la llamada en el navegador y listo.";
+    const sinProto=SHARE_LINK.replace(/^https:\/\//,"");
+    if(EN_APP&&!ENMARCADA&&ANDROID) o.href="intent://"+sinProto+"#Intent;scheme=https;package=com.android.chrome;end";
+    else if(EN_APP&&!ENMARCADA&&IOS) o.href="x-safari-https://"+sinProto;
+    else { o.href=SHARE_LINK; o.target="_blank"; o.rel="noopener"; }
+    o.textContent="Abrir con cámara"; o.hidden=false; $("permTry").hidden=true; return;
+  }
+  let est=""; try{ est=(await navigator.permissions.query({name:"camera"})).state }catch(e){}
+  if(est==="denied"||permMal.n++>0){ /* el navegador ya no deja volver a preguntar: hay que destrabarlo a mano */
+    $("permP").textContent="La cámara quedó bloqueada en este celular. Se arregla así:";
+    const pasos=IOS?["Abrí Ajustes del iPhone y entrá en "+(/CriOS/.test(UA)?"Chrome":"Apps, Safari"),"Tocá Cámara y elegí Permitir","Volvé acá y tocá el botón verde"]
+      :["Tocá el dibujito que está a la izquierda de la dirección de la página, arriba de todo","Entrá en Permisos y prendé Cámara y Micrófono","Volvé acá y tocá el botón verde"];
+    $("permSteps").innerHTML=pasos.map(x=>"<li>"+x+"</li>").join(""); $("permSteps").hidden=false; $("permTry").textContent="Probar de nuevo";
+  } else $("permTry").textContent="Permitir cámara";
+}
+permMal.n=0;
+let intento=0;
+async function prepararLlamada(){
+  const yo=++intento; permUI("pidiendo"); show("perm");
+  const ok=await pedirMedios();
+  if(yo!==intento){ return; }
+  if(ok) timbre(); else permMal();
+}
+function timbre(){ show("ring"); if(camStream)setCam(camStream); ringStart(); }
+function soltarMedios(){ intento++; [stream,camStream].forEach(s=>s&&s.getTracks().forEach(t=>t.stop())); stream=camStream=null;
+  $("ring").classList.remove("cam"); $("me").style.display="none"; $("me").srcObject=$("ringCam").srcObject=null; }
+$("permTry").onclick=()=>prepararLlamada();
+$("permSkip").onclick=()=>{ intento++; timbre(); };
+$("camBtn").onclick=async()=>{ try{ setCam(await gum({video:CAMARA})) }catch(e){ $("camBtn").style.display="none" } };
 async function startCall(){
-  ringStop(); show("call"); $("photo").classList.remove("on"); shotFile=null; S.alive=true; S.wishes=[]; S.retry=0; $("wish").classList.remove("on"); $("heard").textContent="";
-  stream=null; camStream=null;
-  try{ const st=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:"user"}});
-       stream=new MediaStream(st.getAudioTracks()); camStream=new MediaStream(st.getVideoTracks()); showCam(); }
-  catch(e){ try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}) }catch(e2){ stream=null } camOff(); }
+  ringStop(); show("call"); $("photo").classList.remove("on"); $("bye").classList.remove("on"); $("fade").classList.remove("on"); $("call").classList.remove("bye");
+  shotFile=null; S.alive=true; S.wishes=[]; S.retry=0; $("wish").classList.remove("on"); $("heard").textContent="";
+  if(viva(camStream)) setCam(camStream); else { $("me").style.display="none"; $("camBtn").style.display=ENMARCADA?"none":"grid"; }
   S.t0=Date.now(); clockT=setInterval(()=>{const s=Math.floor((Date.now()-S.t0)/1000);$("clock").textContent=String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},500);
   run("start");
 }
 function stopAll(){ S.alive=false; clearTimeout(timer); clearInterval(clockT); ringStop();
   [vA,vB].forEach(v=>{v.pause()}); try{speechSynthesis.cancel()}catch(e){}
-  [stream,camStream].forEach(s=>s&&s.getTracks().forEach(t=>t.stop())); stream=camStream=null; }
+  soltarMedios(); }
 function finish(){
   stopAll(); show("end");
   $("endT").textContent="¡Feliz Navidad"+(S.name?", "+S.name:"")+"!";
   const ul=$("endList"); ul.innerHTML=""; S.wishes.forEach(w=>{const li=document.createElement("li");li.textContent=w;ul.appendChild(li)});
   $("endNote").style.display=S.wishes.length?"block":"none";
-  $("endShot").style.display=$("endShare").style.display=shotFile?"block":"none"; if(shotFile)$("endShot").src=$("shot").src;
+  $("endShot").style.display=$("endShare").style.display=shotFile?"block":"none"; if(shotFile)$("endShot").src=$("shot").src; $("endAva").style.display=shotFile?"none":"block";
   if(MUNDO_PIO_URL){$("pio").href=MUNDO_PIO_URL;$("pio").style.display="grid"}
 }
 
-$("go").onclick=()=>{ S.name=$("nom").value.trim();
-  S.benja=false; S.bruno=S.benja && S.sib==="hermanito"; show("ring"); ringStart();
-  try{ac&&ac.resume()}catch(e){} };
-$("answer").onclick=()=>{ /* desbloquea audio con el toque */ vA.muted=false; vA.play().catch(()=>{}); startCall(); };
-$("decline").onclick=()=>{ ringStop(); show("setup") };
+$("go").onclick=()=>{ S.name=$("nom").value.trim(); S.sibName=S.sib?$("sibNom").value.trim():""; S.sibVoz=null;
+  S.benja=S.g==="nene"&&/^benja(min)?$/.test(limpio(S.name));
+  try{ audio().resume() }catch(e){}
+  const pedido=S.sibName, sib=S.sib; cargarNombre(pedido,sib).then(v=>{ if(S.sibName===pedido&&S.sib===sib)S.sibVoz=v }).catch(()=>{});
+  prepararLlamada(); };
+$("answer").onclick=()=>{ /* desbloquea audio con el toque */ try{audio().resume()}catch(e){} vA.muted=false; vA.play().catch(()=>{}); startCall(); };
+$("decline").onclick=()=>{ ringStop(); soltarMedios(); show("setup") };
 $("hang").onclick=()=>finish();
 $("again").onclick=()=>show("setup");
 }
