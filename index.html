@@ -179,7 +179,7 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
   <div id="bye"><b id="byeT"></b><span>Papá Noel pasa en Nochebuena</span></div>
   <div id="count"></div><div id="flash"></div><div id="fade"></div>
   <div id="photo"><img id="shot" alt="Foto con Papá Noel">
-    <div class="row"><button id="shareBtn">Compartir la foto</button><a id="saveBtn" href="#" download="foto-con-papa-noel.jpg">Guardar foto</a><button id="nextBtn">Seguir con Papá Noel</button></div>
+    <div class="row"><button id="shareBtn">Subila a tus historias 📸</button><a id="saveBtn" href="#" download="foto-con-papa-noel.jpg">Guardar foto</a><button id="nextBtn">Seguir con Papá Noel</button></div>
     <p id="shareTip">Compartila en tus redes y etiquetanos</p></div>
   <div class="bottom">
     <div id="sub"></div>
@@ -208,7 +208,7 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
   <h2 id="endT">¡Feliz Navidad!</h2>
   <p class="small" id="endS">Papá Noel ya salió con los renos</p>
   <img id="endShot" alt="Foto con Papá Noel" style="display:none;width:min(70vw,300px);border-radius:14px;box-shadow:0 10px 30px #0008;transform:rotate(-1.5deg)">
-  <button class="big" id="endShare" style="display:none">Compartir la foto</button>
+  <button class="big" id="endShare" style="display:none">Subila a tus historias 📸</button>
   <div class="note" id="endNote"><b>Para los papás: lo que pidió</b><ul id="endList"></ul></div>
   <button class="big" id="shareCall" style="background:var(--gold);color:#1b1300">📲 Compartí la llamada</button>
   <a class="ghost" id="pio" style="display:none;place-items:center;text-decoration:none" href="#" target="_blank" rel="noopener">🐥 Conocé Mundo Pío</a>
@@ -221,7 +221,7 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
 const MUNDO_PIO_URL = "https://mundo-pio.impultienda.ar/";          // poné acá el link de Mundo Pío (ej.: "https://mundopio.com")
 const CLIP_DIR = "";
 const LISTEN_MS = 8000;            // tiempo que espera la respuesta del chico
-const TAG = "";                    // usuario de Instagram para etiquetar (ej.: "@mundopio")
+const TAG = "@metodo.pantallas0";                    // usuario de Instagram para etiquetar (ej.: "@mundopio")
 const SHARE_LINK = "https://lipse55.github.io/llamada-papa-noel/";
 /* =========================== */
 
@@ -489,7 +489,8 @@ async function makePhoto(){
   x.fillStyle="#f3c454"; x.font='64px "DM Serif Display", Georgia, serif'; x.fillText(who,W/2,1035,W-100);
   x.fillStyle="#dfe7f1"; x.font='800 38px Nunito, Arial, sans-serif'; x.fillText("Navidad 2026 · desde el Polo Norte",W/2,1100);
   x.fillStyle="#ffffffaa"; x.font='700 28px Nunito, Arial, sans-serif';
-  if(TAG) x.fillText(TAG,W/2,1235);
+  x.fillStyle="#f3c454"; x.font='800 40px Nunito, Arial, sans-serif'; x.fillText("🐥 Un regalo de Mundo Pío",W/2,1185);
+  x.fillStyle="#ffffffcc"; x.font='700 30px Nunito, Arial, sans-serif'; if(TAG) x.fillText(TAG,W/2,1240);
   x.fillText("Hacé tu llamada: "+SHARE_LINK.replace(/^https?:\/\//,""),W/2,1290,W-80);
   const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.92));
   shotFile=new File([blob],"foto-con-papa-noel.jpg",{type:"image/jpeg"});
