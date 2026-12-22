@@ -286,13 +286,18 @@ $("f").addEventListener("submit",e=>{e.preventDefault();$("go").click()});
 
 /* ---------- precarga de videos ---------- */
 const cache={}; const okClip={};
-function preload(){
-  Object.keys(LINES).concat(["escucha","boca_q","boca_r"]).forEach(n=>{
-    const v=document.createElement("video"); v.preload="auto"; v.muted=true; v.src=CLIP_DIR+n+".mp4";
-    v.onloadeddata=()=>okClip[n]=true; v.onerror=()=>okClip[n]=false; cache[n]=v; v.load();
-  });
+/* Los videos se bajan recién cuando tocan "Llamar", de a uno y en el orden de la llamada.
+   Así quien solo mira la página no gasta nada, y cada llamada baja solo lo que va a usar. */
+let colaCarga=[], cargando=false;
+function precargar(nombres){
+  nombres.forEach(n=>{ if(!cache[n]&&!colaCarga.includes(n)) colaCarga.push(n) });
+  if(cargando) return; cargando=true;
+  (function sig(){ const n=colaCarga.shift(); if(!n){cargando=false;return}
+    const v=document.createElement("video"); v.preload="auto"; v.muted=true; cache[n]=v; let ok=false;
+    const listo=r=>{ if(ok)return; ok=true; okClip[n]=r; sig() };
+    v.oncanplaythrough=()=>listo(true); v.onerror=()=>listo(false); setTimeout(()=>{ if(!ok){ ok=true; sig() } },9000);
+    v.src=CLIP_DIR+n+".mp4"; v.load(); })();
 }
-preload();
 
 /* ---------- audio de timbre (sin archivos) ---------- */
 let ac=null, ringOsc=null;
@@ -611,6 +616,8 @@ $("go").onclick=()=>{ S.name=$("nom").value.trim(); S.herm=$("sibBox").hidden?[]
   S.benja=S.g==="nene"&&/^benja(min)?$/.test(limpio(S.name));
   try{ audio().resume() }catch(e){}
   const pedido=S.herm; if(pedido.length) (pedido.length>1?cargarVarios(pedido):cargarNombre(pedido[0].nom,pedido[0].g)).then(v=>{ if(S.herm===pedido)S.sibVoz=v }).catch(()=>{});
+  precargar([S.benja?"saludo_benja":"saludo_"+S.g,"escucha","estado_bien","porto_bien","regalo",
+    ...(S.herm.length?["boca_q","boca_r","pregunta_"+S.sibG,"resp_"+S.sibG]:[]),"consejo","foto","foto_lista","despedida"]);
   prepararLlamada(); };
 $("answer").onclick=()=>{ /* desbloquea audio con el toque */ try{audio().resume()}catch(e){} vA.muted=false; vA.play().catch(()=>{}); startCall(); };
 $("decline").onclick=()=>{ ringStop(); soltarMedios(); show("setup") };
