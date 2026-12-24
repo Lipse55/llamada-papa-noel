@@ -201,7 +201,12 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
 #end .note b{font-family:"DM Serif Display",serif;font-weight:400;color:var(--red);font-size:20px}
 #end .note ul{margin:6px 0 0;padding-left:20px;font-weight:700}
 .ghost{background:transparent;color:var(--snow);border:2px solid #ffffff44;min-height:52px;border-radius:999px;width:min(420px,100%);font-weight:800}
-#pio{display:none}
+#pio{display:none;width:min(420px,100%);background:#fff7d6;color:#3a2a10;border-radius:22px;padding:18px;gap:12px;justify-items:center;text-align:center;text-decoration:none;box-shadow:0 10px 30px #0006;border:3px solid var(--gold)}
+#pio b{font-family:"DM Serif Display",serif;font-weight:400;font-size:26px;line-height:1.1}
+#pio span{font-weight:700;font-size:16px}
+#pio .ir{width:100%;min-height:58px;border-radius:999px;background:var(--green);color:#fff;font-weight:800;font-size:19px;display:grid;place-items:center;padding:6px 14px}
+#pio img{width:150px;height:150px;border-radius:12px;background:#fff}
+#pio small{font-size:14px;font-weight:700;color:#6b5630}
 </style>
 <section id="end" class="screen">
   <img class="avatar" id="endAva" src="santa.jpg" alt="Papá Noel">
@@ -210,8 +215,14 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
   <img id="endShot" alt="Foto con Papá Noel" style="display:none;width:min(70vw,300px);border-radius:14px;box-shadow:0 10px 30px #0008;transform:rotate(-1.5deg)">
   <button class="big" id="endShare" style="display:none">Subila a tus historias 📸</button>
   <div class="note" id="endNote"><b>Para los papás: lo que pidió</b><ul id="endList"></ul></div>
+  <a id="pio" href="#" target="_blank" rel="noopener">
+    <b>🐥 ¡Esta llamada es un regalo de Mundo Pío!</b>
+    <span>La app para aprender jugando: música, lectura, dibujos y cuentos.</span>
+    <span class="ir">Entrar a Mundo Pío 👉</span>
+    <img id="pioQR" alt="Código QR para entrar a Mundo Pío">
+    <small>O escaneá este código con otro celu</small>
+  </a>
   <button class="big" id="shareCall" style="background:var(--gold);color:#1b1300">📲 Compartí la llamada</button>
-  <a class="ghost" id="pio" style="display:none;place-items:center;text-decoration:none" href="#" target="_blank" rel="noopener">🐥 Conocé Mundo Pío</a>
   <button class="ghost" id="again">Hacer otra llamada</button>
 </section>
 
@@ -219,6 +230,7 @@ background:linear-gradient(#000a,#000d),url(santa.jpg) center 30%/cover}
 {
 /* ====== CONFIGURACIÓN ====== */
 const MUNDO_PIO_URL = "https://mundo-pio.impultienda.ar/";          // poné acá el link de Mundo Pío (ej.: "https://mundopio.com")
+const MUNDO_PIO_QR = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQMAAACZOPi8AAAABlBMVEULFyb///+Yh9RuAAABFElEQVR42u1ZQRICMQxi/P+fUdsk0PGwd2kdtdPtiSFAsuDTwr2RfQN7fbbfn/3FnPKFp/VPN9CgNRQLH+o0EY/NjrVryug0Fg8ICl48CgSWfETjYdJbohqtH/IX/8T6i6wXYy92HKkfPHbSk0x+HHUD2qNQPS1+LLfdxVIIRdZLpY6Bgl0wmfyQx9Y/OqgiUk8Vz1U9VjSJflsyyq4SS6iZ9VKcaHJwpCQSjwMYDF2Qikcp58Qxa/gz8+nRtVCek+ovmgNBqspUPGAty4SzASu4v+WwZWCKnn9Qkw8JSO58feK6h/fo+foM2bvxZ/J8fbK7p9Xk9w3woN7ZPXe+buHDJDbXX1xKMf4bmz/u+/1742e9AdRDHs4ORpwaAAAAAElFTkSuQmCC";   // QR que lleva a MUNDO_PIO_URL
 const CLIP_DIR = "";
 const LISTEN_MS = 8000;            // tiempo que espera la respuesta del chico
 const TAG = "@metodo.pantallas0";                    // usuario de Instagram para etiquetar (ej.: "@mundopio")
@@ -492,11 +504,16 @@ async function makePhoto(){
   }
   const who = S.name ? S.name+" y Papá Noel" : "Mi llamada con Papá Noel";
   x.fillStyle="#f3c454"; x.font='64px "DM Serif Display", Georgia, serif'; x.fillText(who,W/2,1035,W-100);
-  x.fillStyle="#dfe7f1"; x.font='800 38px Nunito, Arial, sans-serif'; x.fillText("Navidad 2026 · desde el Polo Norte",W/2,1100);
+  x.fillStyle="#dfe7f1"; x.font='800 34px Nunito, Arial, sans-serif'; x.fillText("Navidad 2026 · desde el Polo Norte",W/2,1088);
   x.fillStyle="#ffffffaa"; x.font='700 28px Nunito, Arial, sans-serif';
-  x.fillStyle="#f3c454"; x.font='800 40px Nunito, Arial, sans-serif'; x.fillText("🐥 Un regalo de Mundo Pío",W/2,1185);
-  x.fillStyle="#ffffffcc"; x.font='700 30px Nunito, Arial, sans-serif'; if(TAG) x.fillText(TAG,W/2,1240);
-  x.fillText("Hacé tu llamada: "+SHARE_LINK.replace(/^https?:\/\//,""),W/2,1290,W-80);
+  const qrImg=await new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=MUNDO_PIO_QR});
+  if(qrImg){ x.fillStyle="#fff"; rr(x,W-262,1122,210,210,18); x.fill(); x.imageSmoothingEnabled=false; x.drawImage(qrImg,W-257,1127,200,200); x.imageSmoothingEnabled=true; }
+  x.textAlign="left";
+  x.fillStyle="#f3c454"; x.font='800 42px Nunito, Arial, sans-serif'; x.fillText("🐥 Un regalo de Mundo Pío",52,1178,W-340);
+  x.fillStyle="#fff"; x.font='800 32px Nunito, Arial, sans-serif'; x.fillText("Escaneá y entrá a jugar 👉",52,1228,W-340);
+  x.fillStyle="#ffffffcc"; x.font='700 28px Nunito, Arial, sans-serif'; if(TAG) x.fillText(TAG,52,1272,W-340);
+  x.fillText("Tu llamada: "+SHARE_LINK.replace(/^https?:\/\//,"").replace(/\/$/,""),52,1314,W-340);
+  x.textAlign="center";
   const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.92));
   shotFile=new File([blob],"foto-con-papa-noel.jpg",{type:"image/jpeg"});
   const url=URL.createObjectURL(blob); $("shot").src=url; $("saveBtn").href=url;
@@ -608,7 +625,7 @@ function finish(){
   const ul=$("endList"); ul.innerHTML=""; S.wishes.forEach(w=>{const li=document.createElement("li");li.textContent=w;ul.appendChild(li)});
   $("endNote").style.display=S.wishes.length?"block":"none";
   $("endShot").style.display=$("endShare").style.display=shotFile?"block":"none"; if(shotFile)$("endShot").src=$("shot").src; $("endAva").style.display=shotFile?"none":"block";
-  if(MUNDO_PIO_URL){$("pio").href=MUNDO_PIO_URL;$("pio").style.display="grid"}
+  if(MUNDO_PIO_URL){$("pio").href=MUNDO_PIO_URL;$("pioQR").src=MUNDO_PIO_QR;$("pio").style.display="grid"}
 }
 
 $("go").onclick=()=>{ S.name=$("nom").value.trim(); S.herm=$("sibBox").hidden?[]:leerHerm(); S.sibVoz=null;
